@@ -1,0 +1,57 @@
+test_year,model,MAE,RMSE,R2
+2012,District-mean baseline,0.30629,0.36893,0.8231
+2012,Linear Regression,0.31686,0.37832,0.81399
+2012,Linear Regression (no weather),0.29955,0.36527,0.8266
+2012,"ANN (all features), seed average",0.28365,0.3505,0.83965
+2012,"ANN (all features), val-selected",0.30963,0.36321,0.82855
+2012,"ANN (no weather), seed average",0.29502,0.35854,0.83217
+2012,"ANN (no weather), val-selected",0.26181,0.32242,0.8649
+2013,District-mean baseline,0.37403,0.48472,0.71267
+2013,Linear Regression,0.37474,0.49469,0.70073
+2013,Linear Regression (no weather),0.35674,0.47242,0.72708
+2013,"ANN (all features), seed average",0.44673,0.54514,0.63569
+2013,"ANN (all features), val-selected",0.48007,0.57109,0.60116
+2013,"ANN (no weather), seed average",0.31969,0.43891,0.76436
+2013,"ANN (no weather), val-selected",0.3138,0.42708,0.77694
+2014,District-mean baseline,0.41686,0.50149,0.77611
+2014,Linear Regression,0.39466,0.46378,0.80851
+2014,Linear Regression (no weather),0.41692,0.4986,0.77868
+2014,"ANN (all features), seed average",0.5641,0.63129,0.64317
+2014,"ANN (all features), val-selected",0.48744,0.5565,0.7243
+2014,"ANN (no weather), seed average",0.45544,0.54724,0.73332
+2014,"ANN (no weather), val-selected",0.44911,0.54933,0.73136
+2015,District-mean baseline,0.35085,0.42467,0.78472
+2015,Linear Regression,0.34865,0.4163,0.79312
+2015,Linear Regression (no weather),0.36663,0.42816,0.78116
+2015,"ANN (all features), seed average",0.38681,0.42997,0.77895
+2015,"ANN (all features), val-selected",0.38333,0.42964,0.77965
+2015,"ANN (no weather), seed average",0.45227,0.50108,0.70017
+2015,"ANN (no weather), val-selected",0.4396,0.49323,0.70959
+2016,District-mean baseline,0.52857,0.6552,0.59832
+2016,Linear Regression,0.47487,0.57565,0.68993
+2016,Linear Regression (no weather),0.50044,0.60864,0.65337
+2016,"ANN (all features), seed average",0.4387,0.53544,0.72984
+2016,"ANN (all features), val-selected",0.4471,0.53857,0.72859
+2016,"ANN (no weather), seed average",0.39146,0.4946,0.77074
+2016,"ANN (no weather), val-selected",0.37978,0.47115,0.79229
+2017,District-mean baseline,0.46656,0.6089,0.55684
+2017,Linear Regression,0.43486,0.58166,0.5956
+2017,Linear Regression (no weather),0.43818,0.57365,0.60667
+2017,"ANN (all features), seed average",0.43276,0.55941,0.62531
+2017,"ANN (all features), val-selected",0.41453,0.51787,0.67944
+2017,"ANN (no weather), seed average",0.41998,0.55136,0.6364
+2017,"ANN (no weather), val-selected",0.41149,0.55125,0.63678
+2018,District-mean baseline,0.47611,0.53659,0.70702
+2018,Linear Regression,0.45413,0.52291,0.72177
+2018,Linear Regression (no weather),0.46429,0.51836,0.72659
+2018,"ANN (all features), seed average",0.31562,0.38758,0.84678
+2018,"ANN (all features), val-selected",0.2882,0.35693,0.87037
+2018,"ANN (no weather), seed average",0.32309,0.39128,0.84365
+2018,"ANN (no weather), val-selected",0.29467,0.37932,0.85359
+2019,District-mean baseline,0.37831,0.43485,0.74262
+2019,Linear Regression,0.40167,0.4815,0.68445
+2019,Linear Regression (no weather),0.38971,0.45611,0.71684
+2019,"ANN (all features), seed average",0.516,0.657,0.41063
+2019,"ANN (all features), val-selected",0.52466,0.70399,0.32544
+2019,"ANN (no weather), seed average",0.49078,0.57095,0.55565
+2019,"ANN (no weather), val-selected",0.52588,0.59712,0.5147

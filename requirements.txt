@@ -1,11 +1,15 @@
-pandas
-numpy
-scikit-learn
-matplotlib
-seaborn
-joblib
-requests
-tensorflow
-streamlit
-altair
-pytest
+# Direct dependencies, pinned to the environment the saved models were built with (Python 3.13).
+# requirements-lock.txt lists the full environment, including indirect dependencies.
+pandas==3.1.0
+numpy==2.5.4
+scikit-learn==1.9.1
+matplotlib==3.11.2
+seaborn==0.13.2
+joblib==1.6.0
+requests==2.34.2
+tensorflow==2.21.0
+keras==3.15.1
+streamlit==1.66.1
+altair==6.3.0
+pytest==9.2.0
+python-dotenv==1.2.4

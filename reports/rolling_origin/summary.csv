@@ -1,0 +1,8 @@
+model,folds,MAE_mean,MAE_std,RMSE_mean,RMSE_std,R2_mean,R2_std,RMSE_diff_vs_baseline,folds_beating_baseline
+"ANN (no weather), val-selected",8,0.38452,0.0895,0.47386,0.0936,0.73502,0.11638,-0.02805,5
+"ANN (no weather), seed average",8,0.39347,0.07325,0.48175,0.07822,0.72956,0.09729,-0.02017,5
+Linear Regression,8,0.40006,0.05341,0.48935,0.07122,0.72601,0.07535,-0.01257,5
+Linear Regression (no weather),8,0.40406,0.06438,0.49015,0.07819,0.72712,0.07124,-0.01177,6
+District-mean baseline,8,0.4122,0.07386,0.50192,0.09606,0.71268,0.09235,0.0,0
+"ANN (all features), val-selected",8,0.41687,0.0851,0.50472,0.11688,0.69219,0.17042,0.00281,4
+"ANN (all features), seed average",8,0.42305,0.0939,0.51204,0.11176,0.68875,0.14335,0.01012,4

@@ -1,7 +1,8 @@
 """Shared settings for CropYield AI. Paths are relative to this file, so the project is portable."""
+import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT =Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
 PROC_DIR = DATA_DIR / "processed"
@@ -35,3 +36,16 @@ SMALL_AREA_HA = 1000           # rows below are KEPT but flagged (production is 
 
 TARGET = "yield_t_ha"
 FEATURES = ["district", "year", "area_ha", "rain_kharif_mm", "temp_kharif_c", "rh_kharif_pct"]
+
+
+def nominatim_headers():
+    """Request headers for OpenStreetMap Nominatim, whose usage policy asks clients to identify themselves.
+    The contact comes from the CONTACT_EMAIL environment variable or the untracked .env file."""
+    from dotenv import load_dotenv  # imported here so the app and tests do not depend on it
+
+    load_dotenv(ROOT / ".env")  # a variable already set in the shell takes priority
+    contact = os.getenv("CONTACT_EMAIL", "").strip()
+    if not contact or contact.endswith("@example.com"):
+        raise SystemExit("Set CONTACT_EMAIL before downloading from OpenStreetMap: "
+                         "copy .env.example to .env and fill in your own value.")
+    return {"User-Agent": f"CropYieldAI-student-project/1.0 ({contact})"}

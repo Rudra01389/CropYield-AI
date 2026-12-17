@@ -1,0 +1,4 @@
+model,mean_abs_true_residual,mean_abs_correction,mean_correction,correlation_with_true,right_direction_share
+D: Residual Ridge,0.327686,0.090431,0.036615,0.135319,0.58
+B: Original ANN,0.327686,0.219199,0.14722,0.069296,0.57
+C: Residual ANN,0.327686,0.128091,0.040971,0.034217,0.555

@@ -16,7 +16,6 @@ import requests
 import config as C
 
 URL = "https://nominatim.openstreetmap.org/lookup"
-HEADERS = {"User-Agent": "CropYieldAI-student-project/1.0 (fattesing.r@somaiya.edu)"}
 OUT = C.RAW_DIR / "maharashtra_district_boundaries.geojson"
 MH_LAT, MH_LON = (15.6, 22.1), (72.6, 80.9)   # rough Maharashtra bounding box (sanity check only)
 
@@ -36,7 +35,7 @@ def main():
     feats, seen = [], set()
     for i in range(0, len(ids), 20):                         # the API accepts up to 50 ids per call
         chunk = ids[i:i + 20]
-        r = requests.get(URL, headers=HEADERS, timeout=60, params={
+        r = requests.get(URL, headers=C.nominatim_headers(), timeout=60, params={
             "osm_ids": ",".join(f"R{x}" for x in chunk), "format": "geojson",
             "polygon_geojson": 1, "polygon_threshold": 0.005})
         r.raise_for_status()

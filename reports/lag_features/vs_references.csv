@@ -1,0 +1,73 @@
+experiment,model,against,RMSE_diff,best_fold,worst_fold,folds_won
+A,Linear Regression,reference: District-mean baseline,-0.01316,-0.08318,0.05113,5
+A,Linear Regression (no weather),reference: District-mean baseline,-0.01248,-0.04905,0.02197,6
+A,"ANN (all features), seed average",reference: District-mean baseline,0.01795,-0.1472,0.24338,4
+A,"ANN (all features), val-selected",reference: District-mean baseline,0.00862,-0.21674,0.24178,4
+A,"ANN (no weather), seed average",reference: District-mean baseline,-0.01277,-0.16381,0.1439,4
+A,"ANN (no weather), val-selected",reference: District-mean baseline,-0.01915,-0.18405,0.17497,5
+B,Linear Regression,reference: District-mean baseline,-0.01358,-0.08998,0.047,5
+B,Linear Regression (no weather),reference: District-mean baseline,-0.01162,-0.05559,0.01251,3
+B,"ANN (all features), seed average",reference: District-mean baseline,-0.00568,-0.18119,0.25544,5
+B,"ANN (all features), val-selected",reference: District-mean baseline,-0.03986,-0.25525,0.23344,7
+B,"ANN (no weather), seed average",reference: District-mean baseline,0.00911,-0.15497,0.14314,4
+B,"ANN (no weather), val-selected",reference: District-mean baseline,0.01246,-0.14065,0.15645,4
+C,Linear Regression,reference: District-mean baseline,-0.02026,-0.09808,0.048,5
+C,Linear Regression (no weather),reference: District-mean baseline,-0.01893,-0.07178,0.01274,4
+C,"ANN (all features), seed average",reference: District-mean baseline,-0.02421,-0.18263,0.21059,6
+C,"ANN (all features), val-selected",reference: District-mean baseline,-0.0255,-0.13244,0.20748,6
+C,"ANN (no weather), seed average",reference: District-mean baseline,0.01441,-0.06956,0.15924,5
+C,"ANN (no weather), val-selected",reference: District-mean baseline,0.0208,-0.07397,0.15721,4
+D,Linear Regression,reference: District-mean baseline,-0.01407,-0.09866,0.07713,5
+D,Linear Regression (no weather),reference: District-mean baseline,-0.00837,-0.04802,0.03394,4
+D,"ANN (all features), seed average",reference: District-mean baseline,-0.02485,-0.2106,0.18623,5
+D,"ANN (all features), val-selected",reference: District-mean baseline,-0.04118,-0.1754,0.12752,5
+D,"ANN (no weather), seed average",reference: District-mean baseline,0.00131,-0.07666,0.15737,5
+D,"ANN (no weather), val-selected",reference: District-mean baseline,-0.02384,-0.14245,0.12274,5
+A,Linear Regression,reference: Previous year's yield,-0.00364,-0.17122,0.15018,4
+A,Linear Regression (no weather),reference: Previous year's yield,-0.00296,-0.13444,0.1347,3
+A,"ANN (all features), seed average",reference: Previous year's yield,0.02748,-0.17567,0.16865,3
+A,"ANN (all features), val-selected",reference: Previous year's yield,0.01815,-0.13655,0.16705,4
+A,"ANN (no weather), seed average",reference: Previous year's yield,-0.00324,-0.2183,0.1589,4
+A,"ANN (no weather), val-selected",reference: Previous year's yield,-0.00962,-0.22586,0.13472,4
+B,Linear Regression,reference: Previous year's yield,-0.00406,-0.16532,0.16367,4
+B,Linear Regression (no weather),reference: Previous year's yield,-0.00209,-0.1284,0.15208,3
+B,"ANN (all features), seed average",reference: Previous year's yield,0.00385,-0.17712,0.18071,4
+B,"ANN (all features), val-selected",reference: Previous year's yield,-0.03034,-0.20594,0.15871,5
+B,"ANN (no weather), seed average",reference: Previous year's yield,0.01864,-0.09138,0.16012,3
+B,"ANN (no weather), val-selected",reference: Previous year's yield,0.02199,-0.08243,0.15839,4
+C,Linear Regression,reference: Previous year's yield,-0.01073,-0.16382,0.15696,4
+C,Linear Regression (no weather),reference: Previous year's yield,-0.0094,-0.12949,0.15201,3
+C,"ANN (all features), seed average",reference: Previous year's yield,-0.01468,-0.18907,0.13586,5
+C,"ANN (all features), val-selected",reference: Previous year's yield,-0.01598,-0.21314,0.13275,4
+C,"ANN (no weather), seed average",reference: Previous year's yield,0.02393,-0.12031,0.11109,3
+C,"ANN (no weather), val-selected",reference: Previous year's yield,0.03032,-0.13535,0.1556,2
+D,Linear Regression,reference: Previous year's yield,-0.00454,-0.16075,0.17843,2
+D,Linear Regression (no weather),reference: Previous year's yield,0.00116,-0.11874,0.1735,3
+D,"ANN (all features), seed average",reference: Previous year's yield,-0.01533,-0.18794,0.1115,3
+D,"ANN (all features), val-selected",reference: Previous year's yield,-0.03165,-0.23068,0.05279,4
+D,"ANN (no weather), seed average",reference: Previous year's yield,0.01083,-0.15736,0.0904,3
+D,"ANN (no weather), val-selected",reference: Previous year's yield,-0.01431,-0.1862,0.0943,4
+A,Linear Regression,reference: Previous 5-year average,0.06995,-0.00922,0.12001,1
+A,Linear Regression (no weather),reference: Previous 5-year average,0.07063,0.02232,0.15414,0
+A,"ANN (all features), seed average",reference: Previous 5-year average,0.10107,0.00034,0.27708,0
+A,"ANN (all features), val-selected",reference: Previous 5-year average,0.09173,-0.01354,0.27548,1
+A,"ANN (no weather), seed average",reference: Previous 5-year average,0.07034,-0.04229,0.19796,2
+A,"ANN (no weather), val-selected",reference: Previous 5-year average,0.06396,-0.04985,0.20867,2
+B,Linear Regression,reference: Previous 5-year average,0.06953,-0.00332,0.11322,1
+B,Linear Regression (no weather),reference: Previous 5-year average,0.0715,0.0336,0.1476,0
+B,"ANN (all features), seed average",reference: Previous 5-year average,0.07743,-0.00112,0.28914,1
+B,"ANN (all features), val-selected",reference: Previous 5-year average,0.04325,-0.05205,0.26714,4
+B,"ANN (no weather), seed average",reference: Previous 5-year average,0.09222,0.0234,0.17684,0
+B,"ANN (no weather), val-selected",reference: Previous 5-year average,0.09558,-0.01287,0.19014,1
+C,Linear Regression,reference: Previous 5-year average,0.06286,-0.00182,0.10806,1
+C,Linear Regression (no weather),reference: Previous 5-year average,0.06419,0.02239,0.13141,0
+C,"ANN (all features), seed average",reference: Previous 5-year average,0.0589,-0.02634,0.24429,2
+C,"ANN (all features), val-selected",reference: Previous 5-year average,0.05761,-0.06497,0.24118,3
+C,"ANN (no weather), seed average",reference: Previous 5-year average,0.09752,-0.00677,0.21151,1
+C,"ANN (no weather), val-selected",reference: Previous 5-year average,0.10391,-0.02732,0.25681,1
+D,Linear Regression,reference: Previous 5-year average,0.06904,0.00125,0.11652,0
+D,Linear Regression (no weather),reference: Previous 5-year average,0.07475,0.00564,0.15518,0
+D,"ANN (all features), seed average",reference: Previous 5-year average,0.05826,-0.03289,0.21993,3
+D,"ANN (all features), val-selected",reference: Previous 5-year average,0.04193,-0.05467,0.16122,2
+D,"ANN (no weather), seed average",reference: Previous 5-year average,0.08442,-0.02366,0.19107,2
+D,"ANN (no weather), val-selected",reference: Previous 5-year average,0.05928,-0.03319,0.17639,2

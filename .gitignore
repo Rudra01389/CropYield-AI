@@ -11,9 +11,14 @@ __pycache__/
 # macOS
 .DS_Store
 
-# Secrets
+# Secrets and local settings
 .env
+.env.*
+!.env.example
 .streamlit/secrets.toml
+*.pem
+*.key
+.claude/settings.local.json
 
 # Unused weather files
 data/raw/weather_cache/

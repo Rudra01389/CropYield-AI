@@ -1,0 +1,19 @@
+experiment,model,against,RMSE_diff,best_fold,worst_fold,folds_won,meets_rule
+B,Linear Regression,A: Linear Regression,-0.00042,-0.00847,0.0135,5,False
+B,Linear Regression (no weather),A: Linear Regression (no weather),0.00087,-0.01208,0.01738,4,False
+B,"ANN (all features), seed average","A: ANN (all features), seed average",-0.02363,-0.08273,0.01206,7,True
+B,"ANN (all features), val-selected","A: ANN (all features), val-selected",-0.04848,-0.12979,0.04199,7,True
+B,"ANN (no weather), seed average","A: ANN (no weather), seed average",0.02188,-0.0443,0.12692,2,False
+B,"ANN (no weather), val-selected","A: ANN (no weather), val-selected",0.03161,-0.01852,0.14343,2,False
+C,Linear Regression,A: Linear Regression,-0.00709,-0.03824,0.0074,5,False
+C,Linear Regression (no weather),A: Linear Regression (no weather),-0.00644,-0.03067,0.01732,4,False
+C,"ANN (all features), seed average","A: ANN (all features), seed average",-0.04216,-0.06792,-0.01341,8,True
+C,"ANN (all features), val-selected","A: ANN (all features), val-selected",-0.03412,-0.11669,0.11804,6,True
+C,"ANN (no weather), seed average","A: ANN (no weather), seed average",0.02718,-0.04781,0.10142,2,False
+C,"ANN (no weather), val-selected","A: ANN (no weather), val-selected",0.03995,-0.06913,0.23766,4,False
+D,Linear Regression,A: Linear Regression,-0.00091,-0.03422,0.02825,4,False
+D,Linear Regression (no weather),A: Linear Regression (no weather),0.00412,-0.02032,0.0388,4,False
+D,"ANN (all features), seed average","A: ANN (all features), seed average",-0.04281,-0.07447,-0.01227,8,True
+D,"ANN (all features), val-selected","A: ANN (all features), val-selected",-0.0498,-0.11426,0.04134,6,True
+D,"ANN (no weather), seed average","A: ANN (no weather), seed average",0.01408,-0.0685,0.1155,3,False
+D,"ANN (no weather), val-selected","A: ANN (no weather), val-selected",-0.00469,-0.05223,0.0416,5,False

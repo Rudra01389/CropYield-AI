@@ -12,8 +12,11 @@ Run these in the project folder (its name is `Crop ` with a trailing space, so k
 cd "Desktop/Crop "
 python3 -m venv venv
 source venv/bin/activate            # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt     # or requirements-lock.txt for the exact full environment
 ```
+
+Only to re-download OpenStreetMap data (`fetch_coordinates.py`, `fetch_boundaries.py`): run `cp .env.example .env` and set
+`CONTACT_EMAIL` in `.env`. The app and tests do not need it.
 
 Tested with Python 3.13, TensorFlow 2.21.0, Streamlit 1.66.1, scikit-learn 1.9.1, pandas 3.1.0, numpy 2.5.4.
 

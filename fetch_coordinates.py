@@ -16,7 +16,6 @@ import requests
 import config as C
 
 URL = "https://nominatim.openstreetmap.org/search"
-HEADERS = {"User-Agent": "CropYieldAI-student-project/1.0 (fattesing.r@somaiya.edu)"}
 MH_LAT, MH_LON = (15.6, 22.1), (72.6, 80.9)  # rough Maharashtra bounding box
 
 # Names used by OSM today when they differ from the crop file (official renamings).
@@ -25,7 +24,7 @@ OSM_NAME = {"AURANGABAD": "Chhatrapati Sambhajinagar", "OSMANABAD": "Dharashiv",
 
 
 def query(name):
-    r = requests.get(URL, headers=HEADERS, timeout=30, params={
+    r = requests.get(URL, headers=C.nominatim_headers(), timeout=30, params={
         "format": "jsonv2", "limit": 5, "countrycodes": "in", "state": "Maharashtra", "county": name})
     r.raise_for_status()
     # prefer true district boundaries; sub-districts (tehsils) are rejected

@@ -1,0 +1,28 @@
+experiment,model,MAE_mean,MAE_std,RMSE_mean,RMSE_std,R2_mean,R2_std
+reference,District-mean baseline,0.41114,0.07265,0.50086,0.09596,0.71377,0.0925
+reference,Previous year's yield,0.35983,0.09644,0.49134,0.12745,0.72113,0.10203
+reference,Previous 5-year average,0.32779,0.04005,0.41775,0.06875,0.80032,0.05918
+A,Linear Regression,0.39737,0.05107,0.4877,0.06967,0.72761,0.07491
+A,Linear Regression (no weather),0.40256,0.06343,0.48838,0.0774,0.72903,0.07062
+A,"ANN (all features), seed average",0.43272,0.08727,0.51882,0.10303,0.68111,0.14529
+A,"ANN (all features), val-selected",0.42067,0.07775,0.50948,0.10364,0.69095,0.15016
+A,"ANN (no weather), seed average",0.39973,0.0718,0.48809,0.07237,0.72264,0.09575
+A,"ANN (no weather), val-selected",0.39638,0.08884,0.48171,0.08507,0.72695,0.11483
+B,Linear Regression,0.39543,0.04615,0.48728,0.06432,0.72856,0.06973
+B,Linear Regression (no weather),0.40308,0.05741,0.48925,0.07165,0.72872,0.06421
+B,"ANN (all features), seed average",0.41153,0.08225,0.49518,0.1036,0.70444,0.15793
+B,"ANN (all features), val-selected",0.37989,0.0813,0.461,0.11285,0.73938,0.16162
+B,"ANN (no weather), seed average",0.41083,0.05428,0.50997,0.06705,0.70142,0.08078
+B,"ANN (no weather), val-selected",0.40998,0.05722,0.51333,0.07246,0.69657,0.0952
+C,Linear Regression,0.38914,0.0439,0.48061,0.06071,0.73592,0.06726
+C,Linear Regression (no weather),0.3973,0.05639,0.48194,0.06512,0.73696,0.05772
+C,"ANN (all features), seed average",0.3874,0.07964,0.47665,0.1051,0.72875,0.13499
+C,"ANN (all features), val-selected",0.37885,0.09437,0.47536,0.1212,0.73109,0.13799
+C,"ANN (no weather), seed average",0.41398,0.07061,0.51527,0.08863,0.69382,0.09483
+C,"ANN (no weather), val-selected",0.42015,0.09706,0.52166,0.12478,0.68551,0.12154
+D,Linear Regression,0.39705,0.04213,0.48679,0.05497,0.72887,0.06679
+D,Linear Regression (no weather),0.40623,0.06084,0.4925,0.06661,0.72571,0.05845
+D,"ANN (all features), seed average",0.38296,0.08943,0.47601,0.10704,0.72997,0.12816
+D,"ANN (all features), val-selected",0.37495,0.07558,0.45968,0.09779,0.7507,0.10779
+D,"ANN (no weather), seed average",0.40231,0.0842,0.50217,0.09847,0.70669,0.1064
+D,"ANN (no weather), val-selected",0.38627,0.06972,0.47703,0.08138,0.73626,0.09315

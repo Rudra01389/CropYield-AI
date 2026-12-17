@@ -1,0 +1,49 @@
+test_year,model,experiment,MAE,RMSE,R2,split
+2012,Linear Regression,A,0.31702,0.37939,0.81293,test
+2012,Linear Regression (no weather),A,0.29832,0.36391,0.82789,test
+2012,"ANN (all features), seed average",C,0.24717,0.29577,0.88544,test
+2012,"ANN (all features), val-selected",C,0.21677,0.25715,0.91406,test
+2012,"ANN (no weather), seed average",A,0.31199,0.38811,0.80383,test
+2012,"ANN (no weather), val-selected",A,0.28913,0.36393,0.82787,test
+2013,Linear Regression,A,0.37639,0.49961,0.69475,test
+2013,Linear Regression (no weather),A,0.35662,0.4753,0.72373,test
+2013,"ANN (all features), seed average",C,0.36681,0.47922,0.71744,test
+2013,"ANN (all features), val-selected",D,0.37949,0.50273,0.69092,test
+2013,"ANN (no weather), seed average",D,0.31088,0.42932,0.77455,test
+2013,"ANN (no weather), val-selected",A,0.31639,0.42655,0.77749,test
+2014,Linear Regression,D,0.40641,0.46815,0.80489,test
+2014,Linear Regression (no weather),A,0.41649,0.49446,0.78234,test
+2014,"ANN (all features), seed average",D,0.51986,0.5986,0.67466,test
+2014,"ANN (all features), val-selected",D,0.4637,0.5341,0.74605,test
+2014,"ANN (no weather), seed average",D,0.42553,0.57311,0.7066,test
+2014,"ANN (no weather), val-selected",C,0.49132,0.62235,0.65518,test
+2015,Linear Regression,B,0.34694,0.41187,0.7975,test
+2015,Linear Regression (no weather),C,0.37953,0.43416,0.77498,test
+2015,"ANN (all features), seed average",D,0.36985,0.42587,0.78317,test
+2015,"ANN (all features), val-selected",B,0.34263,0.38969,0.81871,test
+2015,"ANN (no weather), seed average",D,0.40907,0.48429,0.7198,test
+2015,"ANN (no weather), val-selected",D,0.40413,0.48808,0.71562,test
+2016,Linear Regression,C,0.46345,0.55681,0.7099,test
+2016,Linear Regression (no weather),C,0.48739,0.58311,0.68185,test
+2016,"ANN (all features), seed average",D,0.36407,0.44428,0.81475,test
+2016,"ANN (all features), val-selected",B,0.34675,0.39964,0.85056,test
+2016,"ANN (no weather), seed average",C,0.4784,0.59249,0.66691,test
+2016,"ANN (no weather), val-selected",C,0.55201,0.7085,0.53031,test
+2017,Linear Regression,C,0.41967,0.56364,0.62028,test
+2017,Linear Regression (no weather),C,0.42237,0.55425,0.63282,test
+2017,"ANN (all features), seed average",A,0.45199,0.56844,0.61328,test
+2017,"ANN (all features), val-selected",A,0.43026,0.53649,0.65597,test
+2017,"ANN (no weather), seed average",A,0.4339,0.55478,0.63204,test
+2017,"ANN (no weather), val-selected",A,0.44276,0.55128,0.63675,test
+2018,Linear Regression,C,0.41217,0.47829,0.76723,test
+2018,Linear Regression (no weather),C,0.43102,0.48397,0.76166,test
+2018,"ANN (all features), seed average",A,0.36682,0.4374,0.80362,test
+2018,"ANN (all features), val-selected",A,0.40736,0.47652,0.76894,test
+2018,"ANN (no weather), seed average",A,0.32281,0.39477,0.84097,test
+2018,"ANN (no weather), val-selected",A,0.2972,0.38721,0.84744,test
+2019,Linear Regression,D,0.39315,0.50839,0.64821,test
+2019,Linear Regression (no weather),C,0.36345,0.44401,0.73167,test
+2019,"ANN (all features), seed average",A,0.53942,0.67464,0.37873,test
+2019,"ANN (all features), val-selected",D,0.44386,0.55879,0.57501,test
+2019,"ANN (no weather), seed average",A,0.49433,0.57516,0.54867,test
+2019,"ANN (no weather), val-selected",A,0.53727,0.60623,0.49977,test

@@ -1,0 +1,5 @@
+model,against,RMSE_diff,best_fold,worst_fold,folds_won,folds,meets_rule
+B: Original ANN (val-selected seed),B: Original ANN,-0.016328,-0.064509,0.035205,5,8,False
+C: Residual ANN,B: Original ANN,-0.014891,-0.073946,0.043607,6,8,True
+C: Residual ANN (val-selected seed),B: Original ANN,0.000611,-0.068628,0.048464,3,8,False
+D: Residual Ridge,B: Original ANN,-0.064054,-0.171245,0.02049,7,8,True

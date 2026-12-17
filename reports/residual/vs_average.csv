@@ -1,0 +1,6 @@
+model,against,RMSE_diff,best_fold,worst_fold,folds_won,folds,meets_rule
+B: Original ANN,A: 5-year average,0.058261,-0.032891,0.219934,3,8,False
+B: Original ANN (val-selected seed),A: 5-year average,0.041933,-0.054675,0.161223,2,8,False
+C: Residual ANN,A: 5-year average,0.04337,-0.022929,0.145988,2,8,False
+C: Residual ANN (val-selected seed),A: 5-year average,0.058872,-0.001194,0.180161,1,8,False
+D: Residual Ridge,A: 5-year average,-0.005793,-0.050197,0.094007,5,8,False
