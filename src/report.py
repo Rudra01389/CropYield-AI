@@ -1,7 +1,9 @@
-"""Build the downloadable one-row prediction report (CSV) from the values the user entered and the ANN output."""
+"""Build the downloadable one-row prediction report (CSV): inputs, five-year average and ANN comparison."""
 import re
 
 import pandas as pd
+
+from src import benchmark as bm
 
 COLUMNS = [
     "District",
@@ -10,23 +12,34 @@ COLUMNS = [
     "Kharif rainfall Jun-Sep (mm)",
     "Average temperature (°C)",
     "Average relative humidity (%)",
-    "Predicted rice yield (tonnes/hectare)",
-    "Estimated production (tonnes)",
+    "Five-year average yield (tonnes/hectare)",
+    "Production from five-year average (tonnes)",
+    "Basis of the average (type)",
+    "Historical years used (years)",
+    "ANN estimate, comparison (tonnes/hectare)",
+    "Production from ANN estimate (tonnes)",
     "District historical average yield (tonnes/hectare, 1997-2015)",
 ]
 
 
-def build_report(values: dict, predicted_yield: float, historical_average: float) -> pd.DataFrame:
+def build_report(values: dict, predicted_yield: float, historical_average: float,
+                 average: bm.Benchmark) -> pd.DataFrame:
     """values: the validated inputs (district, year, area_ha, rain_kharif_mm, temp_kharif_c, rh_kharif_pct)."""
+    area = float(values["area_ha"])  # the same area is used for both production estimates
+    known = average.value is not None
     return pd.DataFrame([[
         str(values["district"]).title(),
         int(values["year"]),
-        float(values["area_ha"]),
+        area,
         float(values["rain_kharif_mm"]),
         float(values["temp_kharif_c"]),
         float(values["rh_kharif_pct"]),
+        round(average.value, 4) if known else "Not available",
+        round(average.value * area, 1) if known else "Not available",
+        average.kind,
+        bm.format_years(average.years),
         round(float(predicted_yield), 4),
-        round(float(predicted_yield) * float(values["area_ha"]), 1),   # estimate = yield x entered area
+        round(float(predicted_yield) * area, 1),
         round(float(historical_average), 4),
     ]], columns=COLUMNS)
 

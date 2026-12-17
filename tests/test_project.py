@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src import data  # noqa: E402
+from src.benchmark import five_year_average  # noqa: E402
 from src.predictor import ModelNotAvailable, Predictor, validate_inputs  # noqa: E402
 
 DISTRICT_SAMPLE = ["PUNE", "GONDIA", "SOLAPUR", "KOLHAPUR", "NAGPUR", "THANE"]
@@ -152,7 +153,7 @@ def test_predict_button_for_districts(app, district):
     at.button[0].click().run()
     assert not at.exception and not at.error
     labels = {m.label: m.value for m in at.metric}
-    assert labels["Predicted rice yield"].endswith("t/ha")
+    assert labels["ANN estimate (comparison)"].endswith("t/ha")
     assert any("Estimated production" in k for k in labels)
 
 
@@ -262,11 +263,11 @@ def test_predict_page_shows_understanding_section(app):
 def test_report_columns_values_and_units():
     from src import report
     vals = dict(district="PUNE", year=2019, area_ha=1000.0, rain_kharif_mm=1200.5, temp_kharif_c=25.5, rh_kharif_pct=80.0)
-    r = report.build_report(vals, 2.0, 1.3)
+    r = report.build_report(vals, 2.0, 1.3, five_year_average(data.load_dataset(), "PUNE", 2019))
     assert list(r.columns) == report.COLUMNS and len(r) == 1
     row = r.iloc[0]
     assert row["District"] == "Pune" and row["Agricultural year"] == 2019
-    assert row["Predicted rice yield (tonnes/hectare)"] == 2.0 and row["Estimated production (tonnes)"] == 2000.0
+    assert row["ANN estimate, comparison (tonnes/hectare)"] == 2.0 and row["Production from ANN estimate (tonnes)"] == 2000.0
     assert all(("(" in c) or c in ("District", "Agricultural year") for c in r.columns)    # units present
     text = report.to_csv_bytes(r).decode("utf-8-sig")
     assert "°C" in text and text.splitlines()[1].startswith("Pune,2019")
@@ -280,7 +281,7 @@ def test_download_button_serves_the_actual_prediction(app, district):
     at.button[0].click().run()
     assert not at.exception
     assert len(at.get("download_button")) == 1
-    shown = float(next(m.value for m in at.metric if m.label == "Predicted rice yield").split()[0])
+    shown = float(next(m.value for m in at.metric if m.label == "ANN estimate (comparison)").split()[0])
     # the report is built from the same call as the metric card: rebuild it and compare to the card
     from src import report
     p = Predictor()
@@ -290,8 +291,9 @@ def test_download_button_serves_the_actual_prediction(app, district):
                 rain_kharif_mm=float(round(sub.rain_kharif_mm.median(), 1)),
                 temp_kharif_c=float(round(sub.temp_kharif_c.median(), 2)),
                 rh_kharif_pct=float(round(sub.rh_kharif_pct.median(), 2)))
-    rep = report.build_report(vals, max(p.predict(vals), 0.0), p.baseline_for(district))
-    assert abs(rep.iloc[0]["Predicted rice yield (tonnes/hectare)"] - shown) < 0.006
+    rep = report.build_report(vals, max(p.predict(vals), 0.0), p.baseline_for(district),
+                              five_year_average(d, district, vals["year"]))
+    assert abs(rep.iloc[0]["ANN estimate, comparison (tonnes/hectare)"] - shown) < 0.006
 
 
 def test_no_download_button_when_input_invalid(app):

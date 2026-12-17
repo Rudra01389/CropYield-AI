@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 import config as C
-from src import auth, charts, data, interpret, login, report, ui
+from src import auth, benchmark, charts, data, interpret, login, report, ui
 from src.predictor import LABELS, ModelNotAvailable, Predictor, validate_inputs
 from src.ui import AMBER, BLUE, FOREST, GREEN, MINT, MODEL_COLORS, SLATE
 
@@ -82,6 +82,18 @@ def get_importance():
     return res.copy(), dict(res.attrs)
 
 
+@st.cache_data
+def get_multi_year():
+    return data.load_multi_year_test()
+
+
+@st.cache_data
+def get_average_test_score():
+    """Five-year average scored on the same fixed test years as the saved ANN."""
+    first, last = (int(v) for v in split_info["test"].split("-"))
+    return benchmark.fixed_split_score(df, first, last)
+
+
 def crow(model, split):
     return comp[(comp.model == model) & (comp.split == split)].iloc[0]
 
@@ -142,17 +154,20 @@ def page_dashboard(profile):
     with b2:
         with st.container(key="card_gauge"):
             ui.card_title("Model accuracy", "test R², 2018-19")
+            average = get_average_test_score()
             ui.gauge(float(ann.R2), 1.0, f"{ann.R2:.2f}", "ANN test R²",
-                     [("ANN", f"{ann.R2:.3f}", FOREST), ("Linear Regression", f"{lin.R2:.3f}", BLUE),
+                     [("Five-year average", f"{average['R2']:.3f}", MINT), ("ANN", f"{ann.R2:.3f}", FOREST), ("Linear Regression", f"{lin.R2:.3f}", BLUE),
                       ("District mean", f"{base.R2:.3f}", AMBER)])
-            st.caption("The ANN did not outperform the simpler models on the test years (see Model Performance).")
+            st.caption("The five-year district average is the benchmark: it was more accurate than the ANN on past "
+                       "years (see Model Performance).")
     with b3:
         with st.container(key="card_info"):
             ui.card_title("Project information")
             ui.info_list([("🗓️", "Dataset coverage", f"{df.year.min()}–{df.year.max()} · {len(df)} records · "
                                                       f"{df.district.nunique()} districts", "green"),
                           ("🌦️", "Weather parameters", "Rainfall, temperature and humidity (NASA POWER, June–September)", "blue"),
-                          ("🧠", "Prediction model", f"Artificial Neural Network ({N_INPUT} → 64 → 32 → 1)", "purple")])
+                          ("🧠", "Estimates", f"Five-year district average (benchmark) · ANN {N_INPUT} → 64 → 32 → 1 (comparison)",
+                           "purple")])
 
     st.markdown("<div style='height:.4rem'></div>", unsafe_allow_html=True)
     c1, c2 = st.columns([3, 2], gap="medium")
@@ -197,7 +212,7 @@ def page_dashboard(profile):
 
 
 # ============================================================================ PREDICT
-def history_chart(district, year=None, estimate=None):
+def history_chart(district, year=None, estimate=None, average=None):
     sub = df[df.district == district].sort_values("year")
     base = float(base_means.get(district, np.nan))
     x = alt.X("year:Q", title="Agricultural year", axis=alt.Axis(format="d", tickMinStep=1),
@@ -210,9 +225,15 @@ def history_chart(district, year=None, estimate=None):
     if not np.isnan(base):
         layers.append(alt.Chart(pd.DataFrame({"y": [base]})).mark_rule(color=AMBER, strokeDash=[6, 4], strokeWidth=2)
                       .encode(y="y:Q"))
+    if average is not None:
+        pt = pd.DataFrame({"year": [year], "yield_t_ha": [average]})
+        layers.append(alt.Chart(pt).mark_point(shape="square", size=420, filled=True, color=BLUE, opacity=1,
+                                               stroke="white", strokeWidth=2).encode(
+            x=x, y="yield_t_ha:Q", tooltip=[alt.Tooltip("year:Q", format="d"),
+                                            alt.Tooltip("yield_t_ha:Q", title="Average of earlier years", format=".2f")]))
     if estimate is not None:
         pt = pd.DataFrame({"year": [year], "yield_t_ha": [estimate]})
-        layers.append(alt.Chart(pt).mark_point(shape="diamond", size=300, filled=True, color=FOREST, opacity=1,
+        layers.append(alt.Chart(pt).mark_point(shape="diamond", size=220, filled=True, color=FOREST, opacity=1,
                                                stroke="white", strokeWidth=2).encode(x=x, y="yield_t_ha:Q",
                                                tooltip=[alt.Tooltip("year:Q", format="d"),
                                                         alt.Tooltip("yield_t_ha:Q", title="ANN estimate", format=".2f")]))
@@ -288,10 +309,83 @@ def understanding_section(values=None):
             st.caption("Large differences mean the estimate is based on unusual conditions for this district.")
 
 
+def show_estimates(district, year, area, ann_yield, land, use_land):
+    """Five-year average (primary) beside the ANN (comparison). Both productions use the same area."""
+    average = benchmark.five_year_average(df, district, year)
+    known = average.value is not None
+    name = {"fallback": "Older-years average"}.get(average.kind, "Five-year average")
+    if benchmark.data_ended(df, year):
+        st.warning(f"The yield records end in {df.year.max()}. For {year} the earlier years are missing, so neither "
+                   "number has been tested for a year this far ahead.")
+    # green "recommended" styling only when this really is the tested benchmark for a tested year
+    if average.kind in ("complete", "partial") and not benchmark.data_ended(df, year):
+        box, tag = "bench_primary", "✓ Recommended benchmark"
+    else:
+        box = "bench_caution"
+        tag = {"fallback": "Fallback estimate · use with care", "unavailable": "Benchmark not available"}.get(
+            average.kind, "Average · untested this far ahead")
+    with st.container(key=box):
+        st.markdown(f'<div class="est-tag">{tag}</div>', unsafe_allow_html=True)
+        a, b = st.columns(2)
+        a.metric(name, f"{average.value:.2f} t/ha" if known else "Not available")
+        b.metric("Estimated production", f"{average.value * area:,.0f} t" if known else "Not available",
+                 help="Five-year average yield × the cultivated area you chose.")
+        st.caption(benchmark.basis(average))
+    with st.container(key="bench_ann"):
+        st.markdown('<div class="est-tag muted">Secondary comparison · saved ANN model</div>', unsafe_allow_html=True)
+        a, b = st.columns(2)
+        a.metric("ANN estimate (comparison)", f"{ann_yield:.2f} t/ha")
+        b.metric("ANN production", f"{ann_yield * area:,.0f} t", help="ANN yield × the same cultivated area.")
+    st.caption(f"Both production figures use {area:,.1f} ha.")
+    if not use_land:
+        with st.container(key="personal_land"):
+            st.caption(f"Your personal estimate is calculated separately using your {land:g} ha landholding.")
+            mine = f"{average.value * land:,.2f} t" if known else "Not available"
+            st.metric(f"Your {land:g} ha: est. production", mine,
+                      help="District average yield × your registered land area. A rough estimate only.")
+            st.caption(f"ANN figure for the same {land:g} ha: {ann_yield * land:,.2f} t.")
+
+
+def explain_estimates(district, year, ann_yield, long_term):
+    """Plain-language note and reference figures, full width under the inputs and estimates."""
+    average = benchmark.five_year_average(df, district, year)
+    if average.kind in ("complete", "partial"):
+        ui.callout("good", "Use the average first. ",
+                   f"In the years listed above, rice in {pretty(district)} averaged {average.value:.2f} tonnes per hectare. "
+                   "In tests on past years this simple average was usually closer than the computer model (ANN). It does "
+                   "not change with the weather or area you enter. Real yields can still be quite different.")
+    elif average.kind == "fallback":
+        ui.callout("warn", "Treat this with care. ", "There are no recent records for this district, so the number comes "
+                   "from older years. It is less reliable than a true five-year average.")
+    else:
+        ui.callout("warn", "No average available. ", "This district has no earlier records, so only the computer "
+                   "model's estimate can be shown, and it is less reliable than the average was in tests.")
+
+    table = get_multi_year()
+    if table is not None:
+        with st.expander("For project evaluators: how accurate were these methods?"):
+            st.dataframe(format_multi_year(table), hide_index=True, width="stretch")
+            st.caption("Tested on 2012-2019, predicting each year from earlier data. The ANN row is the same method as "
+                       "this dashboard's model, retrained for each year. Assumes last year's yield is published in time.")
+    st.metric(f"{pretty(district)} historical average", f"{long_term:.2f} t/ha",
+              delta=f"{ann_yield - long_term:+.2f} t/ha ANN vs this",
+              help="Mean yield in the training years 1997-2015 (a long-term figure, not the five-year average).")
+
+
+def format_multi_year(table):
+    out = table.assign(RMSE=table.RMSE.map("{:.3f}".format), MAE=table.MAE.map("{:.3f}".format),
+                       R2=table.R2.map("{:.3f}".format),
+                       beats=[("benchmark" if "benchmark" in m else f"{w} of {n}")
+                              for m, w, n in zip(table.method, table.years_beating_average, table.years)])
+    return out[["method", "RMSE", "MAE", "R2", "beats"]].rename(
+        columns={"method": "Method", "R2": "R²", "beats": "Years beating the average"})
+
+
 def page_predict(profile):
-    ui.page_header("", "Predict Yield", "Enter a district and the season's conditions to get an ANN estimate of Kharif rice yield.",
-                   f"ANN · {N_INPUT}→64→32→1")
-    left, right = st.columns([3, 2], gap="large")
+    ui.page_header("", "Predict Yield", "Compare the district's recent average yield with the computer model's estimate for Kharif rice.",
+                   "5-year average · ANN")
+    with st.container(key="predict_layout"):
+        left, right = st.columns(2, gap="medium")
 
     with left:
         with st.container(key="card_inputs"):
@@ -335,13 +429,15 @@ def page_predict(profile):
                 submitted = st.form_submit_button("🌱  Predict Yield", type="primary", width="stretch")
 
     estimate_pt = None
+    average_pt = None
+    explain = None
     last_values = None
     with right:
         with st.container(key="card_result"):
             ui.section("3 · Estimate")
             if not submitted:
-                ui.callout("info", "Ready when you are. ", "Choose inputs and press Predict Yield to see the estimated "
-                           "yield, an estimated production and how it compares with the district's history.")
+                ui.callout("info", "Ready when you are. ", "Choose inputs and press Predict Yield to see the district's "
+                           "recent average, the computer model's estimate and the production for your chosen area.")
                 ui.steps(["Pick a district", "Adjust the season conditions", "Press Predict Yield"])
             else:
                 values = dict(district=district, year=year, area_ha=area, rain_kharif_mm=rain, temp_kharif_c=temp,
@@ -368,30 +464,29 @@ def page_predict(profile):
                             st.warning(w)
                         if pred < 0:
                             st.warning("The model's raw output was below zero; it is shown as 0. Inputs are probably unrealistic.")
-                        st.metric("Predicted rice yield", f"{shown:.2f} t/ha")
-                        st.metric("Estimated production (estimate)", f"{shown * area:,.0f} t",
-                                  help="Predicted yield × entered area. A rough estimate only.")
-                        if not use_land:
-                            st.metric(f"Your {land:g} ha: est. production", f"{shown * land:,.2f} t",
-                                      help="Predicted district-level yield × your registered land area. A rough estimate only.")
-                        st.metric(f"{pretty(district)} historical average", f"{base:.2f} t/ha",
-                                  delta=f"{shown - base:+.2f} t/ha vs average",
-                                  help="Mean yield in the training years 1997-2015.")
-                        st.caption("Statistical estimate from a small academic model. See *Model Performance* for its "
-                                   "test accuracy.")
+                        show_estimates(district, year, area, shown, land, use_land)
                         last_values = values
-                        rep = report.build_report(values, shown, base)
+                        average = benchmark.five_year_average(df, district, year)
+                        average_pt = average.value
+                        explain = (district, year, shown, base)
+                        rep = report.build_report(values, shown, base, average)
                         st.download_button("⬇  Download Prediction Report (CSV)", data=report.to_csv_bytes(rep),
                                            file_name=report.file_name(values), mime="text/csv", key="dl_report",
                                            on_click="ignore", width="stretch",
-                                           help="One-row CSV with your inputs, the ANN estimate and the district average.")
+                                           help="One-row CSV with your inputs, the five-year average and the ANN estimate.")
+
+    if explain:
+        with st.container(key="card_explain"):
+            ui.card_title("What this means")
+            explain_estimates(*explain)
 
     ui.section(f"Historical yield · {pretty(district)}",
                "Reported Kharif rice yield by year, with the district's training-period average.")
     with st.container(key="card_history"):
-        ui.show(history_chart(district, *(estimate_pt or (None, None))) if estimate_pt else history_chart(district), 300)
+        ui.show(history_chart(district, *estimate_pt, average=average_pt) if estimate_pt else history_chart(district), 300)
         st.caption("Green line: reported yield · dashed amber line: district average 1997-2015"
-                   + (" · diamond: your ANN estimate." if estimate_pt else "."))
+                   + (" · diamond: ANN estimate" if estimate_pt else "")
+                   + (" · blue square: average of earlier years" if average_pt is not None else "") + ".")
     understanding_section(last_values)
 
 
@@ -636,7 +731,28 @@ def page_performance():
         ui.callout("good", "The ANN had the lowest test error. ", f"ANN {ann.RMSE:.4f} vs baseline {base.RMSE:.4f} and Linear "
                    f"Regression {lin.RMSE:.4f} t/ha.")
 
-    to, t1, t2, t3, t4 = st.tabs(["Overview", "Comparison", "Actual vs predicted", "Training curves", "Seed variability"])
+    average = get_average_test_score()
+    ui.callout("info", "Benchmark: the five-year district average. ",
+               f"On the same {average['n']} test rows its RMSE is {average['RMSE']:.4f} t/ha and R² {average['R2']:.4f}, "
+               f"against {ann.RMSE:.4f} and {ann.R2:.4f} for the saved ANN. See the Multi-year test tab.")
+
+    to, tm, t1, t2, t3, t4 = st.tabs(["Overview", "Multi-year test", "Comparison", "Actual vs predicted",
+                                      "Training curves", "Seed variability"])
+
+    with tm:
+        ui.section("Eight test years, 2012-2019", "Each year is predicted using only earlier years. Lower RMSE and MAE "
+                   "are better; higher R² is better.")
+        table = get_multi_year()
+        if table is None:
+            st.info("Multi-year results are not available. Run rolling_origin.py, lag_experiment.py and "
+                    "residual_experiment.py.")
+        else:
+            st.dataframe(format_multi_year(table), hide_index=True, width="stretch")
+            ridge = table[table.method.str.startswith("Residual Ridge")].iloc[0]
+            st.caption(f"Residual Ridge has a slightly lower RMSE ({ridge.RMSE:.3f}) but beat the average in only "
+                       f"{ridge.years_beating_average} of {ridge.years} years. The rule set beforehand needed at least 6 "
+                       "of 8, so it is not claimed as an improvement. These test years were examined several times, so "
+                       "treat all results as exploratory.")
 
     with to:
         performance_overview(ann, base, lin)

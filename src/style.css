@@ -91,6 +91,31 @@ div[class*="st-key-card_top"], div[class*="st-key-card_low"] { min-height:400px;
 [data-testid="stMetricLabel"] p { color: var(--slate); font-size:.78rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
 [data-testid="stMetricValue"] { color: var(--ink); font-weight:700; font-size:1.85rem; letter-spacing:-.02em; }
 [data-testid="stMetricDelta"] { font-size:.82rem; }
+/* labels and values wrap instead of being cut off with "..." */
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] *, [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {
+  white-space:normal !important; overflow:visible !important; text-overflow:clip !important; }
+
+/* ====================== predict page estimates ====================== */
+.st-key-bench_primary, .st-key-bench_caution, .st-key-bench_ann, .st-key-personal_land { border-radius:14px; padding:.85rem 1rem; border:1px solid var(--line); }
+.st-key-bench_primary { background: var(--mint-2); border:1.5px solid #9FD1AB; }
+.st-key-bench_ann { background:#fff; }
+.st-key-bench_caution { background: var(--amber-bg); border:1.5px solid #F0D58C; }
+.st-key-personal_land { background: var(--panel); }
+.st-key-bench_primary [data-testid="stMetric"], .st-key-bench_caution [data-testid="stMetric"], .st-key-bench_ann [data-testid="stMetric"],
+.st-key-personal_land [data-testid="stMetric"] { background:transparent; border:0; box-shadow:none; padding:0; }
+.st-key-bench_primary [data-testid="stHorizontalBlock"], .st-key-bench_caution [data-testid="stHorizontalBlock"], .st-key-bench_ann [data-testid="stHorizontalBlock"] { flex-wrap:wrap; gap:.6rem 1rem; }
+.st-key-bench_primary [data-testid="stColumn"], .st-key-bench_caution [data-testid="stColumn"], .st-key-bench_ann [data-testid="stColumn"] { flex:1 1 9rem !important; min-width:9rem !important; }
+.st-key-bench_primary [data-testid="stMetricValue"], .st-key-bench_caution [data-testid="stMetricValue"] { font-size:2.1rem; color: var(--forest); line-height:1.2; }
+.st-key-bench_ann [data-testid="stMetricValue"], .st-key-personal_land [data-testid="stMetricValue"] { font-size:1.4rem; line-height:1.3; }
+.est-tag { font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color: var(--forest); }
+.est-tag.muted { color: var(--slate); }
+.st-key-bench_caution .est-tag, .st-key-bench_caution [data-testid="stMetricValue"] { color:#5E4200; }
+/* inputs and estimates stack before either column gets too narrow to read */
+@media (max-width: 1100px) {
+  .st-key-predict_layout > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] { flex-wrap:wrap; }
+  .st-key-predict_layout > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    flex:1 1 100% !important; min-width:100% !important; }
+}
 
 .gpill { display:inline-block; background: var(--green); color:#fff; font-weight:600; font-size:.85rem; padding:.4rem .95rem; border-radius:999px; }
 .srow { display:flex; gap:1.4rem; flex-wrap:wrap; margin-top:.4rem; }

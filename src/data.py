@@ -23,6 +23,39 @@ def load_predictions() -> pd.DataFrame:
     return pd.read_csv(ROOT / "reports" / "predictions.csv")
 
 
+def load_multi_year_test():
+    """Eight-year rolling-origin results (2012-2019) from the saved experiment CSVs, or None if they are missing.
+
+    Returns one row per method with RMSE, MAE, R2 and in how many test years it beat the five-year average."""
+    reports = ROOT / "reports"
+    try:
+        runs = {name: (pd.read_csv(reports / name / "summary.csv"), pd.read_csv(reports / name / "fold_metrics.csv"))
+                for name in ("rolling_origin", "lag_features", "residual")}
+        lag_folds = runs["lag_features"][1]
+        lag_folds = lag_folds[lag_folds.split == "test"]
+        average = lag_folds[lag_folds.model == "Previous 5-year average"].set_index("test_year").RMSE
+        out = []
+        for label, run, experiment, model in [
+            ("Five-year district average (benchmark)", "lag_features", "reference", "Previous 5-year average"),
+            ("Residual Ridge (experiment)", "residual", None, "D: Residual Ridge"),
+            ("ANN with history features (experiment)", "lag_features", "D", "ANN (all features), seed average"),
+            ("District-mean baseline", "rolling_origin", None, "District-mean baseline"),
+            ("ANN, same method as this dashboard", "rolling_origin", None, "ANN (all features), seed average"),
+        ]:
+            summary, folds = runs[run]
+            if experiment:
+                summary, folds = summary[summary.experiment == experiment], folds[folds.experiment == experiment]
+            if "split" in folds:
+                folds = folds[folds.split == "test"]
+            row = summary[summary.model == model].iloc[0]
+            rmse = folds[folds.model == model].set_index("test_year").RMSE
+            out.append(dict(method=label, RMSE=float(row.RMSE_mean), MAE=float(row.MAE_mean), R2=float(row.R2_mean),
+                            years=len(rmse), years_beating_average=int((rmse < average.loc[rmse.index] - 1e-9).sum())))
+        return pd.DataFrame(out)
+    except (OSError, KeyError, IndexError, AttributeError):
+        return None
+
+
 def _signed_area(ring):
     """Planar signed area of a lon/lat ring: > 0 means counter-clockwise."""
     return 0.5 * sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]))

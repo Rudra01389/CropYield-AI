@@ -120,7 +120,7 @@ def test_predict_page_is_prefilled_with_the_farmers_district_and_land():
     assert "Rice · Kharif" in text and "your land 2.5 ha" in text
     at.button[0].click().run()
     labels = [m.label for m in at.metric]
-    assert "Predicted rice yield" in labels and any(l.startswith("Your 2.5 ha") for l in labels)
+    assert "ANN estimate (comparison)" in labels and any(l.startswith("Your 2.5 ha") for l in labels)
 
 
 def test_land_area_option_feeds_2_5_ha_into_the_model_and_warns():
