@@ -1,120 +1,238 @@
-# CropYield AI - ANN-Based Rice Yield Prediction for Maharashtra
+# CropYield AI: District-Level Kharif Rice Yield Estimation for Maharashtra
 
-Soft Computing mini project. Predicts Kharif rice yield (tonnes/hectare) for Maharashtra districts from the year,
-cultivated area and June-September rainfall, temperature and humidity, using an Artificial Neural Network.
+A Soft Computing mini project that estimates Kharif (monsoon-season) rice yield, in tonnes per hectare, for districts of
+Maharashtra. It includes a data pipeline, an Artificial Neural Network (ANN), simple reference methods, a time-ordered
+evaluation and a Streamlit dashboard.
 
-> **Honest summary:** on the 2018-2019 test years the ANN did *not* beat a simple district-mean baseline or Linear
-> Regression (test RMSE 0.502 vs 0.486 / 0.489 t/ha). See `FINAL_PROJECT_REPORT.md`.
+> **Main finding:** a simple five-year district average was more accurate than the ANN. Over eight test years (2012-2019)
+> its RMSE was **0.418 t/ha**, against **0.512 t/ha** for the ANN method used in the dashboard. The dashboard therefore
+> shows the average as the recommended benchmark and the ANN as a secondary comparison.
 
-## 1. Install (Python 3.11-3.13)
-Run these in the project folder (its name is `Crop ` with a trailing space, so keep the quotes):
-```bash
-cd "Desktop/Crop "
-python3 -m venv venv
-source venv/bin/activate            # Windows: venv\Scripts\activate
-pip install -r requirements.txt     # or requirements-lock.txt for the exact full environment
-```
+This is an academic prototype. It must not be used for farming, insurance or policy decisions.
 
-Only to re-download OpenStreetMap data (`fetch_coordinates.py`, `fetch_boundaries.py`): run `cp .env.example .env` and set
-`CONTACT_EMAIL` in `.env`. The app and tests do not need it.
+## Problem statement and objectives
 
-Tested with Python 3.13, TensorFlow 2.21.0, Streamlit 1.66.1, scikit-learn 1.9.1, pandas 3.1.0, numpy 2.5.4.
+Design an ANN that estimates the yield of one crop (Kharif rice) from weather conditions for selected areas (districts of
+Maharashtra), and compare it fairly with simpler methods.
 
-## 2. Run the web app and enter the demo
-```bash
-streamlit run app.py
-```
-Open http://localhost:8501. The app starts at a **login screen** with a single button, **Continue as Demo Farmer**. Click it to
-enter the Dashboard as the sample farmer *Ramesh Patil* (Pune, Maharashtra · Rice · Kharif · 2.5 ha). There is nothing to type.
-The app uses the already-trained model in `models/`; it does not retrain anything.
+1. Build a clean district-year dataset of Kharif rice area, production and yield.
+2. Join June-September weather for each district from a public source.
+3. Train an ANN and test it on years later than its training data.
+4. Compare it with simple baselines and check whether weather inputs help.
+5. Provide a web dashboard for estimates and exploration.
 
-> **Demonstration login only, not secure production authentication.** Anyone who opens the app can press the button. It uses
-> Streamlit session state with one sample account: no database, no external identity service, no real credentials or personal
-> data. The account (`samplefarmer`) is defined in `auth_config.py` and still verified through a salted PBKDF2 hash in
-> `src/auth.py`; nothing is stored in browser local storage. Use **Logout** (bottom of the sidebar) to clear the session and
-> return to the login screen.
+## Scope
 
-## 3. Run the tests (optional, ~10 s)
-```bash
-python -m pytest -q          # expected: 65 passed
-```
+| | |
+|---|---|
+| Crop and season | Rice, Kharif |
+| Area | Maharashtra, district level (34 districts) |
+| Years | Crop years 1997-98 to 2019-20 (shown as 1997-2019) |
+| Records | 642 district-year rows |
+| Output | Estimated yield (t/ha) and production (yield × area) |
 
-## 4. Rebuild everything from scratch (optional)
-Needs internet for steps 1-2. Inputs in `data/` (`India Agriculture Crop Production.csv`, Pune reference file) are never modified.
-```bash
-python fetch_coordinates.py   # district coordinates (OpenStreetMap Nominatim)  -> data/raw/district_coordinates.csv
-python fetch_weather.py       # daily NASA POWER weather (cached per district)  -> data/raw/weather_daily_all_districts.csv
-python preprocess.py          # clean + merge -> data/processed/*.csv, reports/data_quality_report.md, preprocessing_log.md
-python eda.py                 # EDA plots -> reports/eda/
-python train_models.py        # baseline, Linear Regression, ANN -> models/, reports/ (retrains the ANN!)
-python fetch_boundaries.py    # district outlines for the yield map (OpenStreetMap) -> data/raw/maharashtra_district_boundaries.geojson
-python make_diagrams.py       # diagrams -> reports/diagrams/
-```
-`train_models.py` retrains and overwrites the saved models; skip it unless you want to reproduce training.
+Out of scope: individual-farm prediction, pre-harvest forecasting, other crops and other states.
 
-## Pages
-After signing in, the sidebar gives access to four pages. The Predict Yield page is prefilled with the farmer's district; the farmer's 2.5 ha is used for a farm-level production estimate (the model's own area input expects district-level hectares, so using 2.5 ha there is optional and flagged as an extrapolation).
+## Dashboard features
+
+Sign-in is a one-click demonstration account (**Continue as Demo Farmer**). It is not secure authentication.
 
 | Page | What it shows |
 |---|---|
-| **Dashboard** (landing) | Welcome, KPI cards (records, districts, crop, season), latest-season snapshot, model-accuracy gauge, project information, yield trend, district map, district averages, rainfall vs yield, top/bottom districts |
-| **Predict Yield** | Inputs, ANN estimate, estimated production, district average, CSV report, "Understanding the Prediction" (permutation importance) |
-| **Data & Trends** | Dataset overview, yield trends, district comparison, **yield map**, weather charts |
-| **Model Performance** | ANN architecture, split, RMSE/MAE/R², comparison with Linear Regression and the district-mean baseline, actual vs predicted, loss curves, seed variability |
+| **Dashboard** | Farmer profile, dataset summary, latest-season snapshot, test R² gauge, yield trend, district map and averages, rainfall against yield, highest and lowest districts |
+| **Predict Yield** | Five-year average and ANN estimate, production for the chosen area, a separate figure for the farmer's landholding, a district history chart, input explanations, permutation importance, CSV report |
+| **Data & Trends** | Dataset overview, yield trends with district overlays, district comparison, yield map, weather charts |
+| **Model Performance** | Fixed-split metrics, multi-year test table, actual against predicted, training curves, seed variability |
 
-The sidebar is open by default on desktop; on a phone it starts collapsed and can be opened with the **»** control.
+How the Predict Yield page labels its numbers:
 
-## About the project
-(This information used to be a separate page in the app; it now lives here and, in full, in `FINAL_PROJECT_REPORT.md`.)
+- **Recommended benchmark** (green): a complete or partial five-year average for a year up to 2019.
+- **Fallback estimate** (amber): no records in the previous five years, so older years of that district are averaged.
+- **Not validated for this year** (amber): years after 2019, where there is no actual yield to compare with.
+- **Benchmark not available**: the district has no earlier record.
 
-**Overview.** CropYield AI estimates Kharif rice yield (tonnes/hectare) for districts of Maharashtra from the agricultural year,
-cultivated area and June–September rainfall, temperature and humidity, using an Artificial Neural Network. It is a Soft
-Computing mini project.
+Charts leave a gap where a district has no record; missing years are never filled in.
 
-**Problem statement.** Design and develop an artificial neural network to predict the yield of a specific crop (Kharif rice)
-based on weather conditions for selected geospatial areas (districts of Maharashtra) under cultivation, and compare it fairly
-against simpler models.
+## Model evaluation results
 
-**Objectives.**
-1. Build a clean district-year dataset of Kharif rice yield for Maharashtra.
-2. Add June–September weather for every district from a public source.
-3. Train an ANN and evaluate it on unseen future years.
-4. Compare against a district-mean baseline and Linear Regression; test whether weather helps.
-5. Provide a simple web interface for prediction and exploration.
+Rolling-origin test: each year from 2012 to 2019 is estimated by a model that never saw that year or any later one.
+Values are the mean ± standard deviation across the eight years.
 
-**Data sources.** District-level Kharif rice area, production and yield (India Agriculture Crop Production dataset supplied by
-the team, 1997-98 to 2019-20, 642 usable records); NASA POWER daily MERRA-2 weather aggregated to June–September; district
-centre points and boundary outlines from OpenStreetMap (Nominatim, ODbL).
-
-**Technology.** Python, pandas, NumPy, scikit-learn, TensorFlow/Keras, Altair/Matplotlib, Streamlit, pytest.
-
-**Architecture and workflow.** Diagrams are in `reports/diagrams/` (system architecture, data-to-dashboard workflow, ANN
-architecture: 39 inputs → Dense 64 → Dense 32 → 1, 4,673 parameters).
-
-**Future scope.** District-averaged or gauge-based rainfall (e.g. IMD); soil, irrigation, fertiliser and sowing-date data and
-satellite vegetation indices; growth-stage features for true in-season forecasts; regularised models, tree ensembles,
-rolling-origin validation and soft-computing tuning (e.g. genetic algorithms); other crops and states with prediction intervals.
-
-## Features added in Phase 6
-| Feature | Where | How to use |
+| Method | RMSE (t/ha) | In the dashboard? |
 |---|---|---|
-| District yield map | **Data & Trends → Yield map** | Hover a district for name, mean yield, records and years; use *Highlight a district* to outline one. |
-| Understanding the Prediction | **Predict Yield** (bottom of page) | Plain-language input descriptions and a permutation-importance chart computed with the saved ANN on the 2018-19 test rows. Importance shows predictive reliance, not causation. |
-| Prediction report (CSV) | **Predict Yield → Download Prediction Report** | Appears after a successful prediction; one-row CSV with your inputs, the ANN estimate, estimated production and the district average. |
+| Residual Ridge on top of the average | 0.412 ± 0.073 | No (experiment) |
+| **Five-year district average** | **0.418 ± 0.069** | **Yes, benchmark** |
+| ANN with yield-history features | 0.476 ± 0.107 | No (experiment) |
+| District-mean baseline | 0.502 ± 0.096 | Reference only |
+| ANN, original features | 0.512 ± 0.112 | Same method as the dashboard ANN |
 
-## Project layout
-| Path | Purpose |
+Residual Ridge has the lowest mean RMSE, but it beat the five-year average in only 5 of 8 years. The rule fixed before the
+run required at least 6, so it is **not** counted as an improvement.
+
+On the fixed 2018-2019 test set the saved ANN scored RMSE 0.502, against 0.486 for the district-mean baseline and 0.489
+for Linear Regression. Details: [docs/evaluation.md](docs/evaluation.md).
+
+## Data sources
+
+| Data | Source |
 |---|---|
-| `app.py`, `src/`, `auth_config.py` | Streamlit app (login + 4 pages); `auth.py`/`login.py` demo authentication, config in `auth_config.py`; `predictor.py` model loader and validation, `interpret.py` permutation importance, `report.py` CSV report, `data.py` loaders, `charts.py` shared charts and map, `ui.py` + `style.css` look and feel |
-| `models/` | `ann_model.keras`, `preprocessor.joblib`, `linear_regression_model.joblib`, `model_metadata.json` (+ no-weather ANN) |
-| `data/` | original CSVs, `raw/` downloads, `processed/` datasets (`ann_ready_dataset.csv` = final) |
-| `reports/` | data-quality, preprocessing and model-evaluation reports, metrics CSVs, `eda/`, `model_plots/`, `diagrams/` |
-| `tests/` | automated checks (data, split, model loading, validation, app pages) |
-| `config.py`, `fetch_*.py`, `preprocess.py`, `eda.py`, `train_models.py`, `make_diagrams.py` | pipeline scripts |
-| `FINAL_PROJECT_REPORT.md` | full project report |
-| `SCREENSHOT_CHECKLIST.md` | screenshots to capture for submission |
-| `README_phase2.md` | notes on the data-preparation phase |
+| Rice area, production, yield | `data/India Agriculture Crop Production.csv`, supplied by the project team. The file does not record its original publisher. |
+| Daily weather | [NASA POWER](https://power.larc.nasa.gov/) daily point API (MERRA-2 reanalysis) |
+| District points and outlines | OpenStreetMap through Nominatim (ODbL) |
 
-## Limitations
-642 observations; four district pairs share a NASA weather grid cell; one weather point per district; weather is only
-known after the season; no soil/irrigation data; correlation is not causation. Academic prototype, not for real decisions.
+## Technologies
+
+Python 3.13, pandas, NumPy, scikit-learn, TensorFlow/Keras, Streamlit, Altair, Matplotlib, Seaborn, joblib, requests,
+python-dotenv, pytest. Exact versions are in `requirements.txt`; the full environment is in `requirements-lock.txt`.
+
+## Architecture and workflow
+
+```mermaid
+flowchart LR
+    CROP[Crop CSV] --> PRE[preprocess.py]
+    OSM[OpenStreetMap<br>fetch_coordinates.py] --> WX[NASA POWER<br>fetch_weather.py]
+    OSM --> MAP[fetch_boundaries.py<br>district outlines]
+    WX --> PRE
+    PRE --> DS[(ann_ready_dataset.csv)]
+    DS --> TRAIN[train_models.py<br>fixed split]
+    DS --> EXP[rolling_origin.py<br>lag_experiment.py<br>residual_experiment.py]
+    TRAIN --> MODELS[(models/)]
+    TRAIN --> REP[(reports/)]
+    EXP --> REP
+    MODELS --> APP[Streamlit dashboard<br>app.py + src/]
+    DS --> APP
+    REP --> APP
+    MAP --> APP
+```
+
+The experiments only write reports. They save no model, so nothing they train is used for dashboard estimates.
+
+The ANN is `39 inputs → Dense 64 (ReLU) → Dense 32 (ReLU) → 1 (linear)`, with 4,673 parameters. See
+[docs/methodology.md](docs/methodology.md). Older diagrams of the original pipeline are in `reports/diagrams/`.
+
+## Project structure
+
+| Path | Responsibility |
+|---|---|
+| `app.py` | Dashboard pages and layout |
+| `src/predictor.py` | Loads the saved ANN and preprocessor, validates inputs, predicts |
+| `src/benchmark.py` | Five-year district average, its fallback and its labels |
+| `src/data.py` | Loads the dataset, saved reports and map outlines |
+| `src/charts.py` | Shared charts and the district map |
+| `src/report.py` | One-row CSV prediction report |
+| `src/interpret.py` | Permutation importance |
+| `src/auth.py`, `src/login.py`, `auth_config.py` | Demonstration login |
+| `src/ui.py`, `src/style.css`, `.streamlit/config.toml` | Appearance |
+| `config.py` | Shared paths, filters and data-quality settings |
+| `fetch_coordinates.py`, `fetch_weather.py`, `fetch_boundaries.py` | Downloads |
+| `preprocess.py`, `eda.py` | Cleaning, merging, exploratory plots |
+| `train_models.py` | District-mean baseline, Linear Regression and ANN on the fixed split |
+| `rolling_origin.py` | Eight-year rolling-origin evaluation |
+| `lag_features.py`, `lag_experiment.py` | Yield-history features and experiments A-D |
+| `residual_experiment.py` | Residual learning on the five-year average |
+| `make_diagrams.py` | Draws the diagrams in `reports/diagrams/` |
+| `data/` | Input CSVs, downloads (`raw/`), processed datasets (`processed/`) |
+| `models/` | Saved ANNs, preprocessors, Linear Regression, metadata |
+| `reports/` | Data-quality and evaluation outputs; `rolling_origin/`, `lag_features/`, `residual/` |
+| `tests/` | `test_project.py`, `test_login.py`, `test_benchmark.py`, `test_rolling_origin.py`, `test_lag_features.py`, `test_residual_experiment.py` |
+| `docs/` | Methodology and evaluation notes |
+
+## Setup
+
+Use Python 3.13 (recorded in `.python-version`; the saved models were built with it).
+
+**macOS / Linux**
+
+```bash
+cd path/to/project            # the folder that contains app.py
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+**Windows (not tested)**
+
+```bat
+cd path\to\project
+py -3.13 -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+```
+
+For the exact full environment, install `requirements-lock.txt` instead.
+
+### Environment variables
+
+The dashboard and tests need none. Only `fetch_coordinates.py` and `fetch_boundaries.py` need `CONTACT_EMAIL`, because
+OpenStreetMap's Nominatim service asks clients to identify themselves.
+
+```bash
+cp .env.example .env          # then set CONTACT_EMAIL to your own address
+```
+
+`.env` is listed in `.gitignore`. A variable already set in the shell takes priority over the file.
+
+## Run the dashboard
+
+```bash
+streamlit run app.py
+```
+
+Open http://localhost:8501 and press **Continue as Demo Farmer**. The app uses the saved model and does not retrain.
+
+## Run the tests
+
+```bash
+python -m pytest -q           # 148 tests; several minutes, because some train small ANNs
+```
+
+## Rebuild the data, models and experiments (optional)
+
+These commands **overwrite** files in `data/`, `models/` or `reports/`. They are not needed to run the app.
+
+```bash
+python fetch_coordinates.py   # needs CONTACT_EMAIL and internet
+python fetch_weather.py       # needs internet; cached per district
+python preprocess.py
+python eda.py
+python train_models.py        # retrains and replaces the saved ANN
+python fetch_boundaries.py    # needs CONTACT_EMAIL and internet
+python rolling_origin.py
+python lag_experiment.py
+python residual_experiment.py
+python make_diagrams.py
+```
+
+## Limitations and assumptions
+
+- **Data ends in 2019.** Estimates for later years have not been compared with any actual yield.
+- **Post-season estimate, not a forecast.** The weather inputs cover the full June-September season.
+- **Yield publication timing is unknown.** The five-year average assumes earlier years' yields are available when an
+  estimate is made. The dataset has no publication dates, so this is not verified.
+- **District-level only.** A "farm" figure is the district yield multiplied by your area. Its accuracy for any individual
+  farm has not been tested.
+- **Weather has not shown a clear benefit.** Over 2012-2019 the ANN without weather inputs did better (0.482) than with
+  them (0.512).
+- **The benchmark can fall back** to older years when the previous five have no records. This is weaker than a true
+  five-year average.
+- **The ANN can extrapolate badly.** For Jalna 2019 the dashboard shows 1.31 t/ha, while every Jalna record is below
+  0.7 t/ha ([details](docs/methodology.md#a-known-extrapolation-case-jalna)).
+- **Small dataset.** 642 rows; some districts have very few records (Akola has 2); four district pairs share one weather
+  grid cell; small-area rows have coarsely rounded yields.
+- **No soil, irrigation, fertiliser or variety data.** Correlation here does not show causation.
+- **Testing gaps.** Safari and real mobile devices have not been tested. Narrow layouts were checked only in desktop
+  Chrome with a resized window.
+
+## Future scope
+
+- Newer yield records, to validate years after 2019.
+- District-averaged or gauge-based rainfall, and soil, irrigation and sowing-date data.
+- Growth-stage weather features for a real in-season forecast.
+- Regularised and tree-based models, tested on years not yet examined.
+- Prediction intervals, and other crops or states.
+
+## Further reading
+
+- [docs/methodology.md](docs/methodology.md): data, features, model, benchmark and experiments
+- [docs/evaluation.md](docs/evaluation.md): results and how to interpret them
+- [FINAL_PROJECT_REPORT.md](FINAL_PROJECT_REPORT.md): course report

@@ -184,10 +184,64 @@ def test_performance_page_shows_the_multi_year_test():
 
 @pytest.mark.parametrize("district,year,tag", [("PUNE", 2019, "Recommended benchmark"),
                                                ("JALNA", 2019, "Fallback estimate"),
-                                               ("PUNE", 2021, "untested this far ahead"),
+                                               ("PUNE", 2020, "not validated for this year"),
+                                               ("PUNE", 2021, "not validated for this year"),
                                                ("PUNE", 1997, "Benchmark not available")])
 def test_recommended_tag_only_when_the_average_is_the_tested_benchmark(district, year, tag):
     text = _text(_predict(district, year))
     assert tag in text
     assert ("Recommended benchmark" in text) == (tag == "Recommended benchmark")
     assert "calculated separately using your 2.5 ha landholding" in text
+
+
+# ------------------------------------------------------------------ chart gaps, warnings, labels
+def test_line_segments_break_at_missing_years_without_adding_rows(df):
+    from src.charts import with_segments
+    jalna = df[df.district == "JALNA"]
+    out = with_segments(jalna)
+    assert [sorted(g.year) for _, g in out.groupby("segment")] == [list(range(1997, 2005)), [2019]]
+    pd.testing.assert_frame_equal(out.drop(columns="segment"), jalna.sort_values("year"))
+    both = with_segments(df[df.district.isin(["JALNA", "PUNE"])], "district")
+    for _, g in both.groupby("segment"):  # a segment never spans two districts or a gap
+        assert g.district.nunique() == 1 and (g.year.diff().dropna() == 1).all()
+    assert both.segment.nunique() == 3
+
+
+def test_one_combined_warning_beyond_the_data():
+    text = [w.value for w in _predict(year=2021).warning]
+    assert len([w for w in text if "2021" in w]) == 1
+    assert not any("outside the range" in w and "Agricultural year" in w for w in text)
+    assert any("Agricultural year" in w.value for w in _predict(year=2020).warning)
+
+
+@pytest.mark.parametrize("district,duplicate", [("JALNA", True), ("PUNE", False)])
+def test_long_term_figure_is_not_shown_twice(district, duplicate):
+    at = _predict(district, 2019)
+    assert any("long-term average" in label for label in _metrics(at)) != duplicate
+    assert ("No separate long-term figure" in _text(at)) == duplicate
+    assert ("A break in the green line" in _text(at)) == duplicate  # Pune has no missing years
+
+
+@pytest.mark.parametrize("year,validated", [(2019, True), (2020, False), (2021, False)])
+def test_green_recommendation_only_for_validated_years(year, validated):
+    text = _text(_predict("PUNE", year))  # the callout and the tag are both markdown
+    assert ("Use the average first" in text) == validated
+    assert ("Recommended benchmark" in text) == validated
+    assert ("Not validated for this year" in text) != validated
+
+
+@pytest.mark.parametrize("district,year,same", [("JALNA", 2019, True), ("PUNE", 2019, False)])
+def test_report_does_not_repeat_the_same_average_as_a_second_figure(df, district, year, same):
+    values = dict(district=district, year=year, area_ha=700.0, rain_kharif_mm=600.0, temp_kharif_c=26.0,
+                  rh_kharif_pct=75.0)
+    rows = df[(df.district == district) & (df.year <= 2015)]
+    years, long_term = tuple(int(y) for y in sorted(rows.year)), float(rows.yield_t_ha.mean())
+    average = B.five_year_average(df, district, year)
+    row = report.build_report(values, 1.5, long_term, average, years).iloc[0]
+    last = row["District historical average yield (tonnes/hectare, 1997-2015)"]
+    assert row["Five-year average yield (tonnes/hectare)"] == round(average.value, 4)
+    assert row["ANN estimate, comparison (tonnes/hectare)"] == 1.5
+    if same:
+        assert str(last).startswith("Not a separate figure") and "1997–2004" in last
+    else:
+        assert last == round(long_term, 4)

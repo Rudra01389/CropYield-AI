@@ -217,8 +217,8 @@ def history_chart(district, year=None, estimate=None, average=None):
     base = float(base_means.get(district, np.nan))
     x = alt.X("year:Q", title="Agricultural year", axis=alt.Axis(format="d", tickMinStep=1),
               scale=alt.Scale(zero=False, nice=False, padding=8))
-    line = alt.Chart(sub).mark_line(color=GREEN, strokeWidth=2.5, point=alt.OverlayMarkDef(color=GREEN, size=50)).encode(
-        x=x, y=alt.Y("yield_t_ha:Q", title="Yield (t/ha)", scale=alt.Scale(zero=True)),
+    line = alt.Chart(charts.with_segments(sub)).mark_line(color=GREEN, strokeWidth=2.5, point=alt.OverlayMarkDef(color=GREEN, size=50)).encode(
+        x=x, y=alt.Y("yield_t_ha:Q", title="Yield (t/ha)", scale=alt.Scale(zero=True)), detail="segment:N",
         tooltip=[alt.Tooltip("year:Q", format="d"), alt.Tooltip("yield_t_ha:Q", title="Reported yield", format=".2f"),
                  alt.Tooltip("area_ha:Q", title="Area (ha)", format=",.0f")])
     layers = [line]
@@ -314,16 +314,13 @@ def show_estimates(district, year, area, ann_yield, land, use_land):
     average = benchmark.five_year_average(df, district, year)
     known = average.value is not None
     name = {"fallback": "Older-years average"}.get(average.kind, "Five-year average")
-    if benchmark.data_ended(df, year):
-        st.warning(f"The yield records end in {df.year.max()}. For {year} the earlier years are missing, so neither "
-                   "number has been tested for a year this far ahead.")
     # green "recommended" styling only when this really is the tested benchmark for a tested year
-    if average.kind in ("complete", "partial") and not benchmark.data_ended(df, year):
+    if average.kind in ("complete", "partial") and benchmark.year_validated(df, year):
         box, tag = "bench_primary", "✓ Recommended benchmark"
     else:
         box = "bench_caution"
         tag = {"fallback": "Fallback estimate · use with care", "unavailable": "Benchmark not available"}.get(
-            average.kind, "Average · untested this far ahead")
+            average.kind, "Average · not validated for this year")
     with st.container(key=box):
         st.markdown(f'<div class="est-tag">{tag}</div>', unsafe_allow_html=True)
         a, b = st.columns(2)
@@ -346,10 +343,21 @@ def show_estimates(district, year, area, ann_yield, land, use_land):
             st.caption(f"ANN figure for the same {land:g} ha: {ann_yield * land:,.2f} t.")
 
 
+def training_years(district):
+    """Years behind the district's long-term (training-period) average."""
+    last = int(meta["split"]["train"].split("-")[1])
+    return tuple(int(y) for y in sorted(df[(df.district == district) & (df.year <= last)].year))
+
+
 def explain_estimates(district, year, ann_yield, long_term):
     """Plain-language note and reference figures, full width under the inputs and estimates."""
     average = benchmark.five_year_average(df, district, year)
-    if average.kind in ("complete", "partial"):
+    if average.kind in ("complete", "partial") and not benchmark.year_validated(df, year):
+        ui.callout("warn", "Not validated for this year. ",
+                   f"In the years listed above, rice in {pretty(district)} averaged {average.value:.2f} tonnes per hectare. "
+                   f"The records end in {df.year.max()}, so neither this average nor the computer model (ANN) has been "
+                   f"checked against an actual {year} harvest.")
+    elif average.kind in ("complete", "partial"):
         ui.callout("good", "Use the average first. ",
                    f"In the years listed above, rice in {pretty(district)} averaged {average.value:.2f} tonnes per hectare. "
                    "In tests on past years this simple average was usually closer than the computer model (ANN). It does "
@@ -367,9 +375,15 @@ def explain_estimates(district, year, ann_yield, long_term):
             st.dataframe(format_multi_year(table), hide_index=True, width="stretch")
             st.caption("Tested on 2012-2019, predicting each year from earlier data. The ANN row is the same method as "
                        "this dashboard's model, retrained for each year. Assumes last year's yield is published in time.")
-    st.metric(f"{pretty(district)} historical average", f"{long_term:.2f} t/ha",
-              delta=f"{ann_yield - long_term:+.2f} t/ha ANN vs this",
-              help="Mean yield in the training years 1997-2015 (a long-term figure, not the five-year average).")
+    trained = training_years(district)
+    if average.value is not None and average.years == trained:
+        st.caption(f"No separate long-term figure is shown: {pretty(district)}'s 1997–2015 average uses the same records "
+                   f"({benchmark.format_years(trained)}) as the average above, so it is the same number "
+                   f"({long_term:.2f} t/ha). The ANN estimate is {ann_yield - long_term:+.2f} t/ha against it.")
+    else:
+        st.metric(f"{pretty(district)} long-term average, 1997–2015", f"{long_term:.2f} t/ha",
+                  delta=f"{ann_yield - long_term:+.2f} t/ha ANN vs this",
+                  help="Mean yield in the training years: a long-term reference, not the five-year benchmark.")
 
 
 def format_multi_year(table):
@@ -460,6 +474,12 @@ def page_predict(profile):
                         shown = max(pred, 0.0)
                         base = predictor.baseline_for(district)
                         estimate_pt = (year, shown)
+                        if benchmark.data_ended(df, year):
+                            # one message instead of the generic year warning plus a benchmark warning
+                            warns = [w for w in warns if not w.startswith(LABELS["year"])]
+                            st.warning(f"The yield records end in {df.year.max()} (they start in {df.year.min()}). For "
+                                       f"{year} the ANN is extrapolating, the years just before {year} are missing from "
+                                       "the average, and neither number has been tested for a year this far ahead.")
                         for w in warns:
                             st.warning(w)
                         if pred < 0:
@@ -469,7 +489,7 @@ def page_predict(profile):
                         average = benchmark.five_year_average(df, district, year)
                         average_pt = average.value
                         explain = (district, year, shown, base)
-                        rep = report.build_report(values, shown, base, average)
+                        rep = report.build_report(values, shown, base, average, training_years(district))
                         st.download_button("⬇  Download Prediction Report (CSV)", data=report.to_csv_bytes(rep),
                                            file_name=report.file_name(values), mime="text/csv", key="dl_report",
                                            on_click="ignore", width="stretch",
@@ -482,11 +502,14 @@ def page_predict(profile):
 
     ui.section(f"Historical yield · {pretty(district)}",
                "Reported Kharif rice yield by year, with the district's training-period average.")
+    sub = df[df.district == district]
     with st.container(key="card_history"):
         ui.show(history_chart(district, *estimate_pt, average=average_pt) if estimate_pt else history_chart(district), 300)
         st.caption("Green line: reported yield · dashed amber line: district average 1997-2015"
                    + (" · diamond: ANN estimate" if estimate_pt else "")
-                   + (" · blue square: average of earlier years" if average_pt is not None else "") + ".")
+                   + (" · blue square: average of earlier years" if average_pt is not None else "") + "."
+                   + (" A break in the green line means no record for those years."
+                      if sub.year.max() - sub.year.min() + 1 > len(sub) else ""))
     understanding_section(last_values)
 
 

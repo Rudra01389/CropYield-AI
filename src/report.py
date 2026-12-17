@@ -23,10 +23,14 @@ COLUMNS = [
 
 
 def build_report(values: dict, predicted_yield: float, historical_average: float,
-                 average: bm.Benchmark) -> pd.DataFrame:
-    """values: the validated inputs (district, year, area_ha, rain_kharif_mm, temp_kharif_c, rh_kharif_pct)."""
+                 average: bm.Benchmark, long_term_years: tuple = ()) -> pd.DataFrame:
+    """values: the validated inputs (district, year, area_ha, rain_kharif_mm, temp_kharif_c, rh_kharif_pct).
+
+    long_term_years: the years behind historical_average. If they are exactly the years behind `average`, the
+    last column says so instead of repeating the number as if it were a second, independent figure."""
     area = float(values["area_ha"])  # the same area is used for both production estimates
     known = average.value is not None
+    same_records = known and tuple(long_term_years) == average.years
     return pd.DataFrame([[
         str(values["district"]).title(),
         int(values["year"]),
@@ -40,7 +44,8 @@ def build_report(values: dict, predicted_yield: float, historical_average: float
         bm.format_years(average.years),
         round(float(predicted_yield), 4),
         round(float(predicted_yield) * area, 1),
-        round(float(historical_average), 4),
+        (f"Not a separate figure: same records and value as the average above ({bm.format_years(average.years)})"
+         if same_records else round(float(historical_average), 4)),
     ]], columns=COLUMNS)
 
 

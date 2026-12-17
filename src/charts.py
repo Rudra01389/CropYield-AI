@@ -13,6 +13,14 @@ def pretty(d: str) -> str:
     return d.title()
 
 
+def with_segments(frame: pd.DataFrame, by: str = None) -> pd.DataFrame:
+    """Number each run of consecutive years (per `by` group), so a line mark with detail="segment:N"
+    stops at a missing year instead of joining across it. No rows are added or changed."""
+    out = frame.sort_values([by, "year"] if by else ["year"])
+    step = (out.groupby(by)["year"] if by else out["year"]).diff()
+    return out.assign(segment=(step != 1).cumsum())
+
+
 def _year_axis():
     return alt.X("year:Q", title="Agricultural year", axis=alt.Axis(format="d", tickMinStep=1),
                  scale=alt.Scale(zero=False, nice=False, padding=8))
@@ -30,8 +38,8 @@ def yield_trend(df: pd.DataFrame, picks=()):
         df[df.district.isin(picks)][["year", "yield_t_ha", "district"]]
         .assign(series=lambda d: d.district.map(pretty)).drop(columns="district")])
     names = ["All districts (mean)"] + [pretty(p) for p in picks]
-    ln = alt.Chart(lines).mark_line(point=True, strokeWidth=2.5).encode(
-        x=x, y=alt.Y("yield_t_ha:Q", title="Yield (t/ha)"),
+    ln = alt.Chart(with_segments(lines, "series")).mark_line(point=True, strokeWidth=2.5).encode(
+        x=x, y=alt.Y("yield_t_ha:Q", title="Yield (t/ha)"), detail="segment:N",
         color=alt.Color("series:N", title="", scale=alt.Scale(domain=names, range=PALETTE[:len(names)])),
         tooltip=["series", alt.Tooltip("year:Q", format="d"), alt.Tooltip("yield_t_ha:Q", format=".2f", title="Yield (t/ha)")])
     return band + ln

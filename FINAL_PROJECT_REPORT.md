@@ -8,6 +8,10 @@ Team members: *[add names and roll numbers]* | Guide: *[add]* | Institution / De
 
 ---
 
+> **Later work:** Sections 2-15 and 18-21 describe the original fixed-split study. Since then a multi-year evaluation
+> found a five-year district average more accurate than the ANN, and the dashboard now uses it as the benchmark. See
+> [docs/methodology.md](docs/methodology.md) and [docs/evaluation.md](docs/evaluation.md).
+
 ## 1. Project Title
 **CropYield AI: ANN-Based Rice Yield Prediction for Maharashtra, India**
 
@@ -199,9 +203,9 @@ The pipeline is a set of re-runnable Python scripts (`fetch_coordinates.py`, `fe
 ## 17. Streamlit Application Features
 Run with `streamlit run app.py`. A light, card-based analytics dashboard (white sidebar with a green selected item, grey page background, white cards; styling in `src/style.css`, reusable components in `src/ui.py`, shared charts in `src/charts.py`) with a demonstration login and four pages. A **login screen** with one button, *Continue as Demo Farmer*, signs in the sample account `samplefarmer` (farmer Ramesh Patil, Pune, Rice, Kharif, 2.5 ha) and gates the dashboard using Streamlit session state; this is *demonstration authentication, not secure production authentication* (anyone who opens the app can press the button; the account is defined in `auth_config.py` with a salted hash, there is no database, and **Logout** in the sidebar clears the session). After login the pages are:
 1. **Dashboard** (landing page, with a farmer-profile card): welcome header, KPI cards (642 records, 34 districts, crop Rice, season Kharif), a latest-season snapshot, a model-accuracy gauge (test R² of the ANN next to Linear Regression and the district-mean baseline), project information, the historical yield trend, a district yield map, district-wise average yield, rainfall vs yield, and the highest/lowest-yielding districts. All values come from the project data.
-2. **Predict Yield** (prefilled with the farmer's district; the registered 2.5 ha gives a farm-level production estimate): choose a district, then enter year, area, rainfall, temperature and humidity (defaults are that district's historical medians). Result cards show predicted yield (t/ha), an *estimated* production (yield × area) and the district's historical average; a chart places the estimate against the district's history. Inputs are validated and values outside the training range show an extrapolation warning. An **Understanding the Prediction** section explains each input and shows permutation feature importance of the saved ANN on the 2018-19 test rows (predictive reliance, not causation), and a **Download Prediction Report** button gives a one-row CSV of the inputs, the estimate and the district average.
+2. **Predict Yield** (prefilled with the farmer's district): choose a district, then enter year, area, rainfall, temperature and humidity (defaults are that district's historical medians). It shows the five-year district average as the benchmark and the saved ANN estimate as a secondary comparison, with production for the chosen area and a separate figure for the farmer's 2.5 ha. Fallback averages and years after 2019 are marked. A chart places both against the district's history, leaving gaps for missing years. Inputs are validated, an **Understanding the Prediction** section shows permutation feature importance of the saved ANN on the 2018-19 test rows (predictive reliance, not causation), and a **Download Prediction Report** button gives a one-row CSV.
 3. **Data & Trends** (5 tabs): dataset overview; yield trends with district overlays; district comparison; a **district yield map** (legend, hover tooltips, district highlight); weather vs yield and weather over time.
-4. **Model Performance** (5 tabs): metric cards and a banner stating that the ANN underperforms the baselines on the test years; an overview with the ANN architecture, the chronological split, RMSE/MAE/R² and evaluation observations; the full comparison; actual vs predicted and residual plots; training/validation loss curves; and ANN seed variability. All values are read from the saved Phase 3 results.
+4. **Model Performance** (6 tabs): metric cards, a banner stating that the ANN underperforms the baselines on the test years, and a benchmark note; a multi-year test table; an overview with the ANN architecture, the chronological split, RMSE/MAE/R² and evaluation observations; the full comparison; actual vs predicted and residual plots; training/validation loss curves; and ANN seed variability. All values are read from the saved Phase 3 results.
 The project overview, problem statement, objectives, data sources, technology stack, architecture and workflow diagrams, limitations and future scope are documented in this report (Sections 3–7, 15, 16, 19 and 20) and in the README rather than on a separate app page.
 
 ## 18. Results and Discussion
@@ -264,4 +268,4 @@ irrigation information) rather than to a failure of the method, and the future-s
 | Data quality / preprocessing | `reports/data_quality_report.md`, `reports/preprocessing_log.md` |
 | Model results | `reports/model_evaluation_report.md`, `reports/model_comparison.csv`, `reports/predictions.csv`, `reports/ann_seed_results.csv` |
 | Saved models | `models/ann_model.keras`, `models/preprocessor.joblib`, `models/linear_regression_model.joblib`, `models/model_metadata.json` |
-| Tests | `tests/test_project.py` (62 tests) |
+| Tests | `tests/` (148 tests) |

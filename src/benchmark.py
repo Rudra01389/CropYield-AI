@@ -38,6 +38,11 @@ def data_ended(df: pd.DataFrame, year: int) -> bool:
     return int(year) - 1 > int(df.year.max())
 
 
+def year_validated(df: pd.DataFrame, year: int) -> bool:
+    """False for years after the last yield record (2020 onwards): there is no actual yield to check against."""
+    return int(year) <= int(df.year.max())
+
+
 def format_years(years) -> str:
     """(1997, 1998, 1999, 2005) -> '1997–1999, 2005'."""
     runs = []
